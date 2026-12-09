@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from './Sidebar.astro';
+import Section from './Section.astro';
+import ExperienceItem from './ExperienceItem.astro';
+import ProjectGrid from './ProjectGrid.astro';
+import { about } from '../data/about';
+import { site } from '../data/site';
+import { sections } from '../data/sections';
+import { ui } from '../data/ui';
+import { switchLangPath, type Lang } from '../lib/i18n';
+import { gameProjects, gridProjects, sortExperience, sortProjects } from '../lib/projects';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const path = Astro.url.pathname;
+
+// The helpers in lib/projects work on plain data; carry the entry alongside it.
+const wrap = <E extends { data: object }>(entries: E[]) =>
+  entries.map((entry) => ({ ...(entry.data as E['data']), entry }));
+const unwrap = <E,>(items: { entry: E }[]) => items.map((i) => i.entry);
+
+const allProjects = await getCollection('proyectos');
+const sorted = sortProjects(wrap(allProjects));
+const grid = unwrap(gridProjects(sorted));
+const games = unwrap(gameProjects(sorted));
+const projectSlugs = new Set(allProjects.map((p) => p.id));
+
+// Minimal Person: only what the page already shows publicly (no phone, no email).
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: new URL(path, Astro.site).href,
+  sameAs: site.socials.filter((s) => s.href.startsWith('https://')).map((s) => s.href),
+};
+
+const experience = unwrap(sortExperience(wrap(await getCollection('experiencia'))));
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${site.name} — ${site.role}`}
+  description={t.siteDescription}
+  altPath={switchLangPath(path, import.meta.env.BASE_URL)}
+  jsonLd={personLd}
+>
+  <div class="page">
+    <Sidebar lang={lang} currentPath={path} />
+    <main class="content" id="contenido" tabindex="-1">
+      {
+        sections.map((s) => (
+          <Section id={s.id} title={t[s.key]} index={s.index}>
+            {s.id === 'about' && about[lang].map((p) => <p data-reveal>{p}</p>)}
+            {s.id === 'experience' && (
+              <ol class="timeline" role="list" data-rail>
+                {experience.map((item) => (
+                  <li data-reveal>
+                    <ExperienceItem lang={lang} item={item} projectSlugs={projectSlugs} />
+                  </li>
+                ))}
+              </ol>
+            )}
+            {s.id === 'projects' && <ProjectGrid lang={lang} projects={grid} filter />}
+            {s.id === 'games' && <ProjectGrid lang={lang} projects={games} />}
+          </Section>
+        ))
+      }
+    </main>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Experience timeline: one hairline rail, a node per entry (see ExperienceItem). */
+  .timeline {
+    --rail-gap: var(--space-5);
+    position: relative;
+    padding-left: var(--rail-gap);
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0.6em;
+    bottom: 0.4em;
+    left: 0;
+    width: 1px;
+    background: var(--color-border-strong);
+    /* Drawn with the scroll by the motion script; full length without it. */
+    transform: scaleY(var(--rail-scale, 1));
+    transform-origin: top;
+  }
+
+  .timeline > li + li {
+    margin-top: var(--space-7);
+  }
+
+  @media (min-width: 640px) {
+    .timeline {
+      --rail-gap: var(--space-6);
+    }
+  }
+</style>

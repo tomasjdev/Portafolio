@@ -1,0 +1,423 @@
+---
+import LangToggle from './LangToggle.astro';
+import SocialLinks from './SocialLinks.astro';
+import { site } from '../data/site';
+import { ui } from '../data/ui';
+import { sections } from '../data/sections';
+import { routeFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+  /** Force whether the name is the page h1. Defaults to true only on the home page. */
+  nameIsH1?: boolean;
+}
+
+const { lang, currentPath, nameIsH1 } = Astro.props;
+const t = ui[lang];
+const base = import.meta.env.BASE_URL;
+const home = routeFor(lang, 'home', undefined, base);
+const isHome = currentPath.replace(/\/?$/, '/') === home;
+// site.role is English text: mark it on the Spanish pages.
+const roleLang = lang === 'es' ? 'en' : undefined;
+const NameTag = (nameIsH1 ?? isHome) ? 'h1' : 'p';
+
+/** "Computer Engineering" -> "computer_engineering", the code-flavoured label of mockup B. */
+const snake = (s: string) => s.toLocaleLowerCase(lang).replace(/\s+/g, '_');
+
+const items = sections.map((s) => ({
+  ...s,
+  label: t[s.key],
+  words: t[s.key].toLocaleLowerCase(lang).split(/\s+/),
+  href: `${home}#${s.id}`,
+}));
+---
+
+<header class="sidebar" data-sidebar>
+  <div class="identity">
+    <NameTag class="name">
+      <a href={home}>{site.name}</a>
+    </NameTag>
+    <p class="role">
+      <span aria-hidden="true" lang={roleLang}>{snake(site.role)}</span><span class="sr-only" lang={roleLang}>{site.role}</span>
+    </p>
+    <p class="tagline">{t.tagline}</p>
+  </div>
+
+  <div class="controls">
+    <LangToggle lang={lang} currentPath={currentPath} />
+    <button
+      class="menu-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="sidebar-panel"
+      data-menu-button
+      hidden
+    >
+      <span class="sr-only">{t.menu}</span>
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path class="bar bar-top" d="M4 9h16"></path>
+        <path class="bar bar-bottom" d="M4 15h16"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="panel" id="sidebar-panel" data-menu-panel>
+    <nav class="sections" aria-label={t.mainNav}>
+      <ol role="list">
+        {
+          items.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                data-nav-link={item.id}
+              >
+                <span class="num" aria-hidden="true">
+                  {item.index}
+                </span>
+                <span class="rule" aria-hidden="true" />
+                {/* Painted as snake_case; the underscore is decoration, so the spoken name is
+                    the same words ("sobre mí"), matching the visible label (WCAG 2.5.3). */}
+                <span class="slug">
+                  {item.words.map((w, i) => (i === 0 ? w : <><span aria-hidden="true">_</span><span class="sr-only">{' '}</span>{w}</>))}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="social-row">
+      <SocialLinks lang={lang} />
+    </div>
+  </div>
+</header>
+
+<script>
+  const sidebar = document.querySelector<HTMLElement>('[data-sidebar]');
+  const button = sidebar?.querySelector<HTMLButtonElement>('[data-menu-button]');
+
+  if (sidebar && button) {
+    button.hidden = false;
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      sidebar.toggleAttribute('data-open', open);
+    };
+    button.addEventListener('click', () => {
+      setOpen(button.getAttribute('aria-expanded') !== 'true');
+    });
+    sidebar.querySelectorAll('[data-nav-link]').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && sidebar.hasAttribute('data-open')) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+
+  // Mark the section currently in view.
+  const links = new Map<string, HTMLAnchorElement>();
+  document
+    .querySelectorAll<HTMLAnchorElement>('[data-nav-link]')
+    .forEach((a) => links.set(a.dataset.navLink ?? '', a));
+  const targets = [...links.keys()]
+    .map((id) => document.getElementById(id))
+    .filter((el): el is HTMLElement => el !== null);
+
+  if (targets.length) {
+    // Active = the last section whose top has crossed a line at 35% of the viewport.
+    // At the very bottom of the page the last section wins (it may be too short to
+    // reach the line). Above the first section nothing is current.
+    const current = (): string | undefined => {
+      const doc = document.documentElement;
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+        return targets[targets.length - 1].id;
+      }
+      const line = window.innerHeight * 0.35;
+      let active: string | undefined;
+      for (const el of targets) {
+        if (el.getBoundingClientRect().top <= line) active = el.id;
+      }
+      return active;
+    };
+    let last: string | undefined | null = null;
+    const update = () => {
+      const id = current();
+      if (id === last) return;
+      last = id;
+      links.forEach((a, linkId) => {
+        if (linkId === id) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      });
+    };
+    let queued = false;
+    const schedule = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+  }
+</script>
+
+<style>
+  /* ---------- Mobile first: compact top header ---------- */
+  .sidebar {
+    position: static;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'identity controls'
+      'panel panel';
+    align-items: center;
+    column-gap: var(--space-3);
+    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-5);
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .identity {
+    grid-area: identity;
+    min-width: 0;
+  }
+
+  .name {
+    font-size: var(--step-1);
+    font-weight: 750;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+  }
+
+  .name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .role {
+    margin: 0.15em 0 0;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.01em;
+  }
+
+  /* Text cursor after the role: blinks a few times on load, then rests. */
+  .role::after {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 0.2em;
+    vertical-align: -0.18em;
+    background: var(--color-accent);
+    animation: caret 1.1s steps(2, jump-none) 4;
+  }
+
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* Sticky only with JS: without it the panel is always open and too tall to pin. */
+  :global(html.js) .sidebar {
+    position: sticky;
+    top: 0;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .controls {
+    grid-area: controls;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .menu-button[hidden] {
+    display: none;
+  }
+
+  .bar {
+    transform-origin: 12px 12px;
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  .sidebar[data-open] .bar-top {
+    transform: translateY(3px) rotate(45deg);
+  }
+
+  .sidebar[data-open] .bar-bottom {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  .panel {
+    grid-area: panel;
+    padding: var(--space-4) 0 var(--space-3);
+  }
+
+  /* With JS the panel collapses behind the menu button; without JS it stays visible. */
+  :global(html.js) .sidebar:not([data-open]) .panel {
+    display: none;
+  }
+
+  .sections a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+
+  .num {
+    min-width: 2ch;
+    color: var(--color-muted);
+    transition: color var(--dur-fast) ease;
+  }
+
+  .rule {
+    width: 1.5rem;
+    height: 1px;
+    background: var(--color-border-strong);
+    transition:
+      width var(--dur) var(--ease-out),
+      background-color var(--dur) ease;
+  }
+
+  .sections a:hover,
+  .sections a:hover .num {
+    color: var(--color-text);
+  }
+
+  .sections a:hover .rule {
+    width: 2.75rem;
+    background: var(--color-text);
+  }
+
+  .sections a[aria-current] {
+    color: var(--color-accent);
+  }
+
+  .sections a[aria-current] .num {
+    color: var(--color-accent);
+  }
+
+  .sections a[aria-current] .rule {
+    width: 3.5rem;
+    background: var(--color-accent);
+  }
+
+  .social-row {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  /* ---------- Desktop: fixed left column ---------- */
+  @media (min-width: 1024px) {
+    .sidebar,
+    :global(html.js) .sidebar {
+      position: sticky;
+      top: 0;
+    }
+
+    .sidebar {
+      height: 100vh;
+      height: 100dvh;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        'identity identity'
+        'nav nav'
+        '. .'
+        'social controls';
+      align-items: end;
+      padding: var(--space-9) 0 var(--space-7);
+      border-bottom: 0;
+      background: transparent;
+    }
+
+    .panel,
+    :global(html.js) .sidebar:not([data-open]) .panel {
+      display: contents;
+    }
+
+    .name {
+      font-size: var(--step-4);
+      font-weight: 780;
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+    }
+
+    .role {
+      margin-top: var(--space-3);
+      font-size: var(--step--1);
+    }
+
+    .tagline {
+      display: block;
+      margin: var(--space-4) 0 0;
+      max-width: 22rem;
+      color: var(--color-muted);
+    }
+
+    .sections {
+      grid-area: nav;
+      align-self: start;
+      margin-top: var(--space-8);
+    }
+
+    .social-row {
+      grid-area: social;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .controls {
+      justify-content: flex-end;
+    }
+
+    .menu-button,
+    .menu-button:not([hidden]) {
+      display: none;
+    }
+  }
+</style>

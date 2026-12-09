@@ -1,0 +1,162 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+import { ui } from '../data/ui';
+import type { Lang } from '../lib/i18n';
+import { categoriesPresent, spanLastIndex } from '../lib/projects';
+import { categoryKey } from '../lib/labels';
+
+interface Props {
+  lang: Lang;
+  /** Already sorted. */
+  projects: CollectionEntry<'proyectos'>[];
+  /** Show the category filter (Projects grid); off for Games. */
+  filter?: boolean;
+}
+
+const { lang, projects, filter = false } = Astro.props;
+const t = ui[lang];
+const categories = categoriesPresent(projects.map((p) => p.data));
+const showFilter = filter && categories.length > 1;
+const isWide = (p: CollectionEntry<'proyectos'>) => filter && p.data.destacado;
+const spanIndex = spanLastIndex(projects.map((p) => ({ wide: isWide(p) })));
+---
+
+<div class="grid-wrap" data-project-grid>
+  {
+    showFilter && (
+      <div
+        class="filter"
+        role="group"
+        aria-label={t.filterLabel}
+        data-filter-bar
+        data-one={t.filterResultOne}
+        data-many={t.filterResultMany}
+        hidden
+      >
+        <button type="button" data-filter="all" aria-pressed="true">
+          {t.filterAll}
+        </button>
+        {categories.map((c) => (
+          <button type="button" data-filter={c} aria-pressed="false">
+            {t[categoryKey[c]]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  {showFilter && <p class="sr-only" aria-live="polite" data-filter-status />}
+
+  <ul class="grid" role="list">
+    {
+      projects.map((project, i) => (
+        <li class:list={{ wide: isWide(project), 'span-row': i === spanIndex }} data-reveal>
+          <ProjectCard lang={lang} project={project} wide={isWide(project)} />
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<script>
+  import { spanLastIndex } from '../lib/projects';
+
+  // Progressive enhancement: without JS the bar stays hidden and every card is shown.
+  document.querySelectorAll<HTMLElement>('[data-project-grid]').forEach((grid) => {
+    const bar = grid.querySelector<HTMLElement>('[data-filter-bar]');
+    if (!bar) return;
+    const status = grid.querySelector<HTMLElement>('[data-filter-status]');
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button[data-filter]')];
+    const items = [...grid.querySelectorAll<HTMLElement>('[data-project-card]')].map(
+      (card) => ({ card, li: card.closest('li') as HTMLElement }),
+    );
+
+    const apply = (value: string) => {
+      let shown = 0;
+      for (const { card, li } of items) {
+        const match = value === 'all' || card.dataset.categoria === value;
+        li.hidden = !match;
+        if (match) shown += 1;
+      }
+      // Keep the grid free of a lone last card for the filtered set too.
+      const visible = items.filter(({ li }) => !li.hidden);
+      const span = spanLastIndex(visible.map(({ li }) => ({ wide: li.classList.contains('wide') })));
+      items.forEach(({ li }) => li.classList.remove('span-row'));
+      if (span >= 0) visible[span].li.classList.add('span-row');
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === value));
+      if (status) {
+        const tpl = shown === 1 ? bar.dataset.one : bar.dataset.many;
+        status.textContent = (tpl ?? '').replace('{n}', String(shown));
+      }
+    };
+
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.filter ?? 'all'));
+    bar.hidden = false;
+  });
+</script>
+
+<style>
+  .filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .filter[hidden] {
+    display: none;
+  }
+
+  .filter button {
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    cursor: pointer;
+    transition:
+      color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease;
+  }
+
+  .filter button:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text);
+  }
+
+  .filter button[aria-pressed='true'] {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* One column, or two once the column itself is wide enough (container query, so the
+     sidebar layout at 1024 and the full-width tablet layout both get the right count).
+     Never three: wide cards and .span-row assume a two-column grid. */
+  .grid-wrap {
+    container-type: inline-size;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  @container (min-width: 35rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .grid > li.wide,
+  .grid > li.span-row {
+    grid-column: 1 / -1;
+  }
+
+  .grid > li[hidden] {
+    display: none;
+  }
+</style>

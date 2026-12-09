@@ -1,0 +1,30 @@
+---
+import { ui } from '../data/ui';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+---
+
+<span class="draft-badge" data-draft-badge>{ui[lang].draft}</span>
+
+<style>
+  /* Same family as the private badge (mono, small), set on a soft amber fill so it never
+     reads as one more tech tag (those are amber outlines). */
+  .draft-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12em 0.55em 0.14em;
+    border: 1px solid transparent;
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-sm);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+</style>

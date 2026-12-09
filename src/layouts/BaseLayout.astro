@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-400-normal.woff2?url';
+import bodyFontBold from '@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-700-normal.woff2?url';
+import monoFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import monoFontMedium from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url';
+import { ui } from '../data/ui';
+import { site as siteData } from '../data/site';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path (base included) of the same page in the other language. */
+  altPath: string;
+  /** Not-found pages: noindex, and no canonical / hreflang / og:url (their URL is arbitrary). */
+  noindex?: boolean;
+  /** Open Graph type: `website` for the home, `article` for details. */
+  ogType?: 'website' | 'article';
+  /** Structured data for this page (serialised as JSON-LD). */
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  altPath,
+  noindex = false,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+const site = Astro.site ?? new URL('https://tomasjdev.github.io');
+const selfUrl = new URL(Astro.url.pathname, site).href;
+const altUrl = new URL(altPath, site).href;
+const esUrl = lang === 'es' ? selfUrl : altUrl;
+const enUrl = lang === 'en' ? selfUrl : altUrl;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const locale = { es: 'es_CL', en: 'en_US' } as const;
+const otherLang: Lang = lang === 'es' ? 'en' : 'es';
+const ogImage = new URL(`${base}og.png`, site).href;
+// Escape "<" so the JSON can never close the script element.
+const ldJson = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
+
+// Latin subset only, self-hosted. Range covers Spanish accents and ñ.
+const latin =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const face = (family: string, src: string, weight: string, format = 'woff2') =>
+  `@font-face{font-family:'${family}';font-style:normal;font-display:swap;font-weight:${weight};src:url(${src}) format('${format}');unicode-range:${latin}}`;
+const fontFaces = [
+  face('Bricolage Grotesque', displayFont, '200 800', 'woff2-variations'),
+  face('Atkinson Hyperlegible Next', bodyFont, '400'),
+  face('Atkinson Hyperlegible Next', bodyFontBold, '700'),
+  face('IBM Plex Mono', monoFont, '400'),
+  face('IBM Plex Mono', monoFontMedium, '500'),
+].join('');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {
+      noindex ? (
+        <meta name="robots" content="noindex" />
+      ) : (
+        <>
+          <link rel="canonical" href={selfUrl} />
+          <link rel="alternate" hreflang="es" href={esUrl} />
+          <link rel="alternate" hreflang="en" href={enUrl} />
+          <link rel="alternate" hreflang="x-default" href={esUrl} />
+        </>
+      )
+    }
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteData.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={selfUrl} />}
+    <meta property="og:locale" content={locale[lang]} />
+    <meta property="og:locale:alternate" content={locale[otherLang]} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ui[lang].ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ldJson && <script type="application/ld+json" set:html={ldJson} />}
+    <meta name="theme-color" content="#161616" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces} />
+    <script is:inline>
+      (function (d) {
+        d.classList.add('js');
+        // If the motion module never runs, lift its pre-paint hidden state.
+        setTimeout(function () {
+          if (!d.classList.contains('motion-ready')) d.classList.add('motion-fallback');
+        }, 1500);
+      })(document.documentElement);
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">{ui[lang].skipToContent}</a>
+    <slot />
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
+  </body>
+</html>

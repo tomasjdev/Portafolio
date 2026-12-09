@@ -1,0 +1,201 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import PrivateBadge from './PrivateBadge.astro';
+import DraftBadge from './DraftBadge.astro';
+import TechTag from './TechTag.astro';
+import { ui } from '../data/ui';
+import { localize, routeFor, type Lang } from '../lib/i18n';
+import { categoryKey, statusKey } from '../lib/labels';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'proyectos'>;
+  /** Featured layout: wider card with a longer title (used in the Projects grid). */
+  wide?: boolean;
+}
+
+const { lang, project, wide = false } = Astro.props;
+const t = ui[lang];
+const p = project.data;
+const href = routeFor(lang, 'project', project.id, import.meta.env.BASE_URL);
+const year = p.fechaInicio.slice(0, 4);
+---
+
+<article
+  class:list={['card', { wide }]}
+  data-project-card
+  data-slug={project.id}
+  data-categoria={p.categoria}
+>
+  <p class="meta">
+    <span class="category">{t[categoryKey[p.categoria]]}</span>
+    <time class="year" datetime={p.fechaInicio}>{year}</time>
+  </p>
+
+  <h3 class="title">
+    <a href={href}>{localize(p.titulo, lang)}</a>
+  </h3>
+
+  <p class="summary">{localize(p.resumen, lang)}</p>
+
+  <div class="foot">
+    <ul class="stack" role="list" aria-label={t.stack}>
+      {
+        p.stack.map((name) => (
+          <li>
+            <TechTag name={name} />
+          </li>
+        ))
+      }
+    </ul>
+    <p class="state">
+      <span class="status" data-estado={p.estado}>{t[statusKey[p.estado]]}</span>
+      {p.borrador && <DraftBadge lang={lang} />}
+      {p.privado && <PrivateBadge lang={lang} />}
+    </p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    transition:
+      border-color var(--dur) ease,
+      background-color var(--dur) ease;
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.02em;
+  }
+
+  .year {
+    color: var(--color-accent);
+  }
+
+  .title {
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  .wide .title {
+    font-size: var(--step-2);
+    max-width: 24ch;
+  }
+
+  .title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--dur-fast) ease;
+  }
+
+  /* The title link covers the whole card: one link, one tab stop, whole card clickable. */
+  .title a::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--radius);
+  }
+
+  .title a:focus-visible {
+    outline: none;
+  }
+
+  .title a:focus-visible::after {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .summary {
+    margin: var(--space-2) 0 var(--space-4);
+    font-size: var(--step--1);
+    line-height: 1.6;
+  }
+
+  .wide .summary {
+    font-size: var(--step-0);
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: auto;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+
+  /* Status as a small square: filled = live, outlined = still moving, grey = done/paused. */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .status::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border: 1px solid currentColor;
+  }
+
+  .status[data-estado='en-uso'] {
+    color: var(--color-text);
+  }
+  .status[data-estado='en-uso']::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .status[data-estado='en-desarrollo']::before {
+    border-color: var(--color-accent);
+  }
+  .status[data-estado='completo']::before {
+    background: var(--color-muted);
+  }
+
+  .card:hover,
+  .card:has(.title a:focus-visible) {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+  }
+
+  .card:hover .title a {
+    color: var(--color-accent);
+  }
+
+  @media (min-width: 640px) {
+    .wide {
+      padding: var(--space-6) var(--space-6) var(--space-5);
+    }
+  }
+</style>

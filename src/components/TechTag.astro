@@ -1,0 +1,25 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<span class="tech-tag">{name}</span>
+
+<style>
+  .tech-tag {
+    display: inline-block;
+    padding: 0.18em 0.6em 0.2em;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-sm);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    white-space: nowrap;
+  }
+</style>

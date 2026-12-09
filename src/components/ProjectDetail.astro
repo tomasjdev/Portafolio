@@ -1,0 +1,302 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Sidebar from './Sidebar.astro';
+import PrivateBadge from './PrivateBadge.astro';
+import DraftBadge from './DraftBadge.astro';
+import TechTag from './TechTag.astro';
+import { site } from '../data/site';
+import { ui } from '../data/ui';
+import { formatPeriod } from '../lib/dates';
+import { localize, routeFor, switchLangPath, type Lang } from '../lib/i18n';
+import { categoryKey, statusKey } from '../lib/labels';
+import { demoLink, paragraphs } from '../lib/detail';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'proyectos'>;
+}
+
+const { lang, project } = Astro.props;
+const t = ui[lang];
+const p = project.data;
+const base = import.meta.env.BASE_URL;
+const path = Astro.url.pathname;
+const title = localize(p.titulo, lang);
+
+const body = paragraphs(localize(p.descripcion, lang));
+const demo = demoLink(p.demo, lang);
+
+const isGame = p.categoria === 'juego';
+const backHref = `${routeFor(lang, 'home', undefined, base)}#${isGame ? 'games' : 'projects'}`;
+const backLabel = isGame ? t.backToGames : t.backToProjects;
+
+const imageSrc = (src: string) =>
+  /^(https?:)?\/\//.test(src) ? src : `${base.replace(/\/$/, '')}/${src.replace(/^\//, '')}`;
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${title} — ${site.name}`}
+  description={localize(p.resumen, lang)}
+  altPath={switchLangPath(path, base)}
+  ogType="article"
+>
+  <div class="page">
+    <Sidebar lang={lang} currentPath={path} />
+    <main class="content" id="contenido" tabindex="-1">
+      <article class="detail">
+        <a class="back" href={backHref} data-back>{backLabel}</a>
+
+        <header class="head">
+          <p class="kicker">{t[categoryKey[p.categoria]]}</p>
+          <h1 class="title">{title}</h1>
+          <p class="lead">{localize(p.resumen, lang)}</p>
+        </header>
+
+        <dl class="facts">
+          <div class="fact">
+            <dt>{t.period}</dt>
+            <dd>
+              <time datetime={p.fechaInicio}>{formatPeriod(p.fechaInicio, p.fechaFin, lang)}</time>
+            </dd>
+          </div>
+          <div class="fact">
+            <dt>{t.status}</dt>
+            <dd>
+              <span class="status" data-estado={p.estado}>{t[statusKey[p.estado]]}</span>
+              {p.borrador && <DraftBadge lang={lang} />}
+              {p.privado && <PrivateBadge lang={lang} srNote={false} />}
+            </dd>
+          </div>
+          <div class="fact">
+            <dt>{t.role}</dt>
+            <dd>{localize(p.rol, lang)}</dd>
+          </div>
+          <div class="fact">
+            <dt>{t.purpose}</dt>
+            <dd>{localize(p.proposito, lang)}</dd>
+          </div>
+        </dl>
+
+        <div class="body">
+          {body.map((text) => <p>{text}</p>)}
+        </div>
+
+        {
+          p.privado && (
+            <p class="private-note" data-private-note>
+              {t.privateNote}
+            </p>
+          )
+        }
+
+        {
+          p.stack.length > 0 && (
+            <ul class="stack" role="list" aria-label={t.stack}>
+              {p.stack.map((name) => (
+                <li>
+                  <TechTag name={name} />
+                </li>
+              ))}
+            </ul>
+          )
+        }
+
+        {
+          demo && (
+            <p class="actions">
+              <a class="demo" href={demo.href} data-demo target="_blank" rel="noopener noreferrer">
+                {demo.label}
+                <span class="sr-only">, {demo.newTab}</span>
+              </a>
+            </p>
+          )
+        }
+
+        {
+          p.imagenes.length > 0 && (
+            <section class="gallery" aria-label={t.gallery}>
+              <ul role="list">
+                {p.imagenes.map((src, i) => (
+                  <li>
+                    <img src={imageSrc(src)} alt={`${title}, ${i + 1}`} loading="lazy" />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+      </article>
+    </main>
+  </div>
+</BaseLayout>
+
+<style>
+  .detail {
+    max-width: var(--measure);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: var(--space-5);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-decoration: none;
+  }
+
+  .back::before {
+    content: '';
+    width: 0.6em;
+    height: 0.6em;
+    margin-right: 0.7em;
+    border-left: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .back:hover {
+    color: var(--color-accent);
+  }
+
+  .kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .title {
+    font-size: var(--step-4);
+    line-height: var(--leading-tight);
+  }
+
+  .lead {
+    margin: var(--space-4) 0 var(--space-6);
+    color: var(--color-text);
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  /* Ficha: ruled rows, label left and value right, like a spec sheet. */
+  .facts {
+    margin: 0 0 var(--space-6);
+    border-top: 1px solid var(--color-border-strong);
+  }
+
+  .fact {
+    display: grid;
+    gap: var(--space-1) var(--space-5);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .fact dt {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .fact dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  .fact time {
+    color: var(--color-accent);
+    font-size: var(--step--1);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .status::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--color-muted);
+  }
+  .status[data-estado='en-uso']::before {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  .status[data-estado='en-desarrollo']::before {
+    border-color: var(--color-accent);
+  }
+  .status[data-estado='completo']::before {
+    background: var(--color-muted);
+  }
+
+  .body p {
+    margin-bottom: var(--space-5);
+  }
+
+  .private-note {
+    margin: 0 0 var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    font-size: var(--step--1);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+  }
+
+  .actions {
+    margin: 0 0 var(--space-6);
+  }
+
+  .demo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    background: var(--color-accent);
+    border-radius: var(--radius-sm);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .demo:hover {
+    background: var(--color-text);
+    color: var(--color-bg);
+  }
+
+  .gallery ul {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .gallery img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  @media (min-width: 640px) {
+    .fact {
+      grid-template-columns: 7rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

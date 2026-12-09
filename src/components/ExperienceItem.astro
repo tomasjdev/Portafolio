@@ -1,0 +1,153 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import TechTag from './TechTag.astro';
+import { ui } from '../data/ui';
+import { formatPeriod } from '../lib/dates';
+import { localize, routeFor, type Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  item: CollectionEntry<'experiencia'>;
+  /** Slugs that exist in `proyectos`; the related-project link renders only for these. */
+  projectSlugs: Set<string>;
+}
+
+const { lang, item, projectSlugs } = Astro.props;
+const t = ui[lang];
+const e = item.data;
+const ongoing = !e.fin;
+const projectHref =
+  e.proyecto && projectSlugs.has(e.proyecto)
+    ? routeFor(lang, 'project', e.proyecto, import.meta.env.BASE_URL)
+    : undefined;
+---
+
+<article class:list={['entry', { ongoing }]}>
+  <p class="period">
+    <time datetime={e.inicio}>{formatPeriod(e.inicio, e.fin, lang)}</time>
+  </p>
+  <h3 class="title">
+    {localize(e.cargo, lang)}<span class="sep"
+      ><span aria-hidden="true"> · </span><span class="sr-only">, </span></span
+    ><span class="company">{e.empresa}</span>
+  </h3>
+  <p class="summary">{localize(e.resumen, lang)}</p>
+  {
+    e.puntos[lang].length > 0 && (
+      <ul class="points">
+        {e.puntos[lang].map((point) => (
+          <li>{point}</li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    e.stack.length > 0 && (
+      <ul class="stack" role="list" aria-label={t.stack}>
+        {e.stack.map((name) => (
+          <li>
+            <TechTag name={name} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {
+    projectHref && (
+      <p class="related">
+        <a href={projectHref}>{t.relatedProject}</a>
+      </p>
+    )
+  }
+</article>
+
+<style>
+  /* One stop on the timeline rail drawn by the parent list. */
+  .entry {
+    position: relative;
+  }
+
+  /* Node on the rail, aligned with the date line. Filled when the role is ongoing. */
+  .entry::before {
+    content: '';
+    position: absolute;
+    top: 0.5em;
+    left: calc(-1 * var(--rail-gap) - 4px);
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--color-accent);
+    background: var(--color-bg);
+  }
+
+  .entry.ongoing::before {
+    background: var(--color-accent);
+  }
+
+  .period {
+    margin: 0 0 var(--space-1);
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.01em;
+  }
+
+  .title {
+    font-size: var(--step-1);
+  }
+
+  .sep {
+    color: var(--color-muted);
+    font-weight: 400;
+  }
+
+  .company {
+    font-weight: 500;
+  }
+
+  .summary {
+    margin: var(--space-2) 0 var(--space-3);
+  }
+
+  .points {
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+    max-width: var(--measure);
+  }
+
+  .points li {
+    position: relative;
+    padding-left: 1.25em;
+    font-size: var(--step--1);
+  }
+
+  .points li + li {
+    margin-top: var(--space-1);
+  }
+
+  /* Short dash instead of a round bullet: echoes the rail. */
+  .points li::before {
+    content: '';
+    position: absolute;
+    top: 0.8em;
+    left: 0;
+    width: 0.6em;
+    height: 1px;
+    background: var(--color-border-strong);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .related {
+    margin: var(--space-4) 0 0;
+    font-size: var(--step--1);
+  }
+
+  .related a {
+    text-decoration-line: underline;
+  }
+</style>

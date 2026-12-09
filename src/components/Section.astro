@@ -1,0 +1,68 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  /** Two-digit position in the page, e.g. "01". Matches the sidebar numbering. */
+  index: string;
+}
+
+const { id, title, index } = Astro.props;
+const headingId = `${id}-titulo`;
+---
+
+<section class="section" id={id} aria-labelledby={headingId} data-section>
+  <h2 class="section-title" id={headingId}>
+    <span class="section-index" aria-hidden="true">{index}</span>
+    <span>{title}</span>
+  </h2>
+  <slot />
+</section>
+
+<style>
+  .section {
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  .section:first-child {
+    padding-top: var(--space-2);
+  }
+
+  .section + .section {
+    margin-top: var(--space-6);
+  }
+
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    font-size: var(--step-2);
+  }
+
+  /* Hairline that runs from the title to the edge of the column */
+  .section-title::after {
+    content: '';
+    flex: 1;
+    align-self: center;
+    height: 1px;
+    margin-left: var(--space-2);
+    background: var(--color-border);
+  }
+
+  .section-index {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .section {
+      padding-block: var(--space-6);
+    }
+    .section:first-child {
+      padding-top: 0;
+    }
+  }
+</style>

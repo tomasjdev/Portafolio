@@ -1,0 +1,59 @@
+/*
+ * Design tokens — palette B "Grafito y ámbar".
+ * Contrast on --color-bg (#161616): text 16.3:1, muted 7.0:1, amber 9.3:1 (all AA, most AAA).
+ */
+:root {
+  color-scheme: dark;
+
+  /* Color */
+  --color-bg: #161616;
+  --color-surface: #1c1c1b;
+  --color-border: #2c2c2c;
+  --color-border-strong: #3a3936;
+  --color-text: #f2efe9;
+  --color-muted: #a39e95;
+  --color-accent: #f5a524;
+  --color-accent-soft: rgb(245 165 36 / 0.12);
+
+  /* Type families */
+  --font-display: 'Bricolage Grotesque', 'Trebuchet MS', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, 'Cascadia Mono', monospace;
+
+  /* Type scale: modular, ratio 1.25 from a 17px body */
+  --step--2: 0.75rem;
+  --step--1: 0.85rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.33rem;
+  --step-2: 1.66rem;
+  --step-3: 2.07rem;
+  --step-4: clamp(2.2rem, 1.4rem + 2.2vw, 3.25rem);
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-body: 1.62;
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+
+  /* Layout */
+  --measure: 38rem;
+  --sidebar-width: clamp(19rem, 30vw, 26rem);
+  --container: 74rem;
+  --header-height: 4rem;
+  --radius-sm: 2px;
+  --radius: 4px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur: 260ms;
+}

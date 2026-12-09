@@ -1,0 +1,41 @@
+# Builds the Astro site and publishes it to GitHub Pages.
+# Created but NOT enabled: it only runs once the repository is pushed to GitHub and
+# Pages is set to "GitHub Actions" (Settings > Pages > Source).
+# site/base already live in astro.config.mjs (https://tomasjdev.github.io + /Portafolio).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Install, build and upload the site
+        uses: withastro/action@v5
+        with:
+          node-version: 22
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,76 @@
+---
+import { switchLangPath, type Lang } from '../lib/i18n';
+import { ui } from '../data/ui';
+
+interface Props {
+  lang: Lang;
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const otherHref = switchLangPath(currentPath, base);
+// The current page itself, normalised with the base (works for home and detail pages).
+const selfHref = switchLangPath(otherHref, base);
+
+const items = (['es', 'en'] as const).map((code) => ({
+  code,
+  href: code === lang ? selfHref : otherHref,
+  current: code === lang,
+}));
+---
+
+<nav class="lang" aria-label={ui[lang].switchLanguage}>
+  <ul role="list">
+    {
+      items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            hreflang={item.code}
+            lang={item.code}
+            aria-current={item.current ? 'true' : undefined}
+            data-lang-choice={item.code}
+          >
+            {item.code.toUpperCase()}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .lang ul {
+    display: flex;
+    align-items: center;
+  }
+
+  .lang li + li::before {
+    content: '|';
+    color: #57534c;
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .lang a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+  }
+
+  .lang a:hover {
+    color: var(--color-text);
+  }
+
+  .lang a[aria-current='true'] {
+    color: var(--color-accent);
+  }
+</style>

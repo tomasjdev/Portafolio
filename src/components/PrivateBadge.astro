@@ -1,0 +1,50 @@
+---
+import { ui } from '../data/ui';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  /** Adds the confidentiality note as visually-hidden text (cards). Omit where the note is already visible. */
+  srNote?: boolean;
+}
+
+const { lang, srNote = true } = Astro.props;
+const t = ui[lang];
+---
+
+<span class="private-badge" data-private-badge>
+  <svg
+    viewBox="0 0 16 16"
+    width="11"
+    height="11"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.4"
+    stroke-linecap="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <rect x="3" y="7" width="10" height="7" rx="1"></rect>
+    <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"></path>
+  </svg>{t.private}
+</span>{srNote && <span class="sr-only">{t.privateNote}</span>}
+
+<style>
+  .private-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.12em 0.55em 0.14em;
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .private-badge svg {
+    flex: none;
+  }
+</style>
