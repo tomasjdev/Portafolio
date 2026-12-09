@@ -13,9 +13,9 @@ describe('site', () => {
     ]);
     for (const s of site.socials) expect(s.label.length).toBeGreaterThan(0);
   });
-  it('role is Computer Engineering, never student', () => {
+  it('role is Computer Engineering | Data Analyst, never student', () => {
     expect(site.name).toBe('Tomás Jiménez');
-    expect(site.role).toBe('Computer Engineering');
+    expect(site.role).toBe('Computer Engineering | Data Analyst');
     expect(site.role).not.toMatch(/estudiante|student/i);
   });
   it('has no tel: links', () => {

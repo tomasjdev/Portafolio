@@ -1,6 +1,6 @@
 export const site = {
   name: 'Tomás Jiménez',
-  role: 'Computer Engineering',
+  role: 'Computer Engineering | Data Analyst',
   socials: [
     { id: 'github', label: 'GitHub', href: 'https://github.com/tomasjdev' },
     {

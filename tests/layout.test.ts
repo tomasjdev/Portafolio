@@ -32,7 +32,8 @@ describe('base layout', () => {
   it('shows name and role', () => {
     for (const html of [esHtml, enHtml]) {
       expect(html).toContain('Tomás Jiménez');
-      expect(html).toContain('Computer Engineering');
+      expect(html).toContain('Computer Engineering | Data Analyst');
+      expect(html).toContain('computer_engineering | data_analyst');
     }
   });
 

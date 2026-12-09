@@ -307,7 +307,7 @@ describe('dist: language of English text on Spanish pages', () => {
     for (const el of roleEls) expect(el.getAttribute('lang'), el.outerHTML).toBe('en');
     const sr = es.querySelector('.sidebar .role .sr-only');
     expect(sr?.getAttribute('lang')).toBe('en');
-    expect(sr?.textContent).toBe('Computer Engineering');
+    expect(sr?.textContent).toBe('Computer Engineering | Data Analyst');
     for (const el of parse(readDist('en/index.html')).querySelectorAll('.sidebar .role > span')) {
       expect(el.hasAttribute('lang')).toBe(false);
     }

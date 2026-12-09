@@ -22,8 +22,13 @@ const isHome = currentPath.replace(/\/?$/, '/') === home;
 const roleLang = lang === 'es' ? 'en' : undefined;
 const NameTag = (nameIsH1 ?? isHome) ? 'h1' : 'p';
 
-/** "Computer Engineering" -> "computer_engineering", the code-flavoured label of mockup B. */
-const snake = (s: string) => s.toLocaleLowerCase(lang).replace(/\s+/g, '_');
+/** "Computer Engineering | Data Analyst" -> "computer_engineering | data_analyst", the code-flavoured label of mockup B. */
+const snake = (s: string) =>
+  s
+    .toLocaleLowerCase(lang)
+    .split(' | ')
+    .map((p) => p.replace(/\s+/g, '_'))
+    .join(' | ');
 
 const items = sections.map((s) => ({
   ...s,
