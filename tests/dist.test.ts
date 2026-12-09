@@ -275,7 +275,7 @@ describe('dist: headings and accessible names', () => {
     const norm = (s: string) => s.toLowerCase().replace(/[_\s]+/g, ' ').trim();
     for (const page of ['index.html', 'en/index.html', 'proyectos/te-cuido/index.html']) {
       const links = [...parse(readDist(page)).querySelectorAll('[data-nav-link]')];
-      expect(links.length).toBe(4);
+      expect(links.length).toBe(5);
       for (const a of links) {
         const label = norm(visibleText(a).replace(/^\s*\d+/, ''));
         expect(label.length).toBeGreaterThan(2);

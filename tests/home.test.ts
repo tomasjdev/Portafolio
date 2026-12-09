@@ -55,9 +55,9 @@ describe.each(['es', 'en'] as const)('home page (%s)', (lang) => {
     expect(nonGames.length).toBeGreaterThan(1);
   });
 
-  it('renders sections in order: about, experience, projects, games', () => {
+  it('renders sections in order: about, experience, projects, games, services', () => {
     const ids = [...doc().querySelectorAll('main section[data-section]')].map((s) => s.id);
-    expect(ids).toEqual(['about', 'experience', 'projects', 'games']);
+    expect(ids).toEqual(['about', 'experience', 'projects', 'games', 'services']);
   });
 
   it('lists Ripley, then Lider BCI, then the capstone project in Experience', () => {

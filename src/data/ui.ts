@@ -5,6 +5,10 @@ const es = {
   experience: 'Experiencia',
   projects: 'Proyectos',
   games: 'Juegos',
+  services: 'Servicios',
+  servicesIntro:
+    'Trabajo por encargo en proyectos pequeños y medianos. Cuéntame qué necesitas y te respondo con una propuesta y un plazo.',
+  servicesCta: 'Escríbeme',
   private: 'Privado',
   privateNote:
     'El código de este proyecto es privado por confidencialidad y por la privacidad de los datos que usa.',
@@ -56,6 +60,10 @@ const en: Record<UiKey, string> = {
   experience: 'Experience',
   projects: 'Projects',
   games: 'Games',
+  services: 'Services',
+  servicesIntro:
+    'I take on small and medium projects. Tell me what you need and I will reply with a proposal and a timeline.',
+  servicesCta: 'Get in touch',
   private: 'Private',
   privateNote:
     'The code for this project is private, for confidentiality and to protect the privacy of the data it uses.',

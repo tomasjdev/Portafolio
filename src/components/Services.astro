@@ -1,0 +1,80 @@
+---
+import { services } from '../data/services';
+import { site } from '../data/site';
+import { ui } from '../data/ui';
+import type { Lang } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const mail = site.socials.find((s) => s.href.startsWith('mailto:'))?.href;
+---
+
+<p data-reveal>{t.servicesIntro}</p>
+<ul class="services" role="list">
+  {
+    services.map((s) => (
+      <li class="service" data-reveal data-service={s.id}>
+        <h3>{s.title[lang]}</h3>
+        <p>{s.text[lang]}</p>
+        <p class="tags">{s.tags.join(' · ')}</p>
+      </li>
+    ))
+  }
+</ul>
+{
+  mail && (
+    <p data-reveal>
+      <a class="cta" href={mail}>
+        {t.servicesCta}
+      </a>
+    </p>
+  )
+}
+
+<style>
+  .services {
+    display: grid;
+    gap: var(--space-4);
+    margin: var(--space-5) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 720px) {
+    .services {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .service {
+    padding: var(--space-5);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .service h3 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--step-1);
+    line-height: var(--leading-snug);
+  }
+
+  .service p {
+    margin: 0;
+  }
+
+  .service .tags {
+    margin-top: var(--space-3);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+  }
+
+  .cta {
+    color: var(--color-accent);
+    text-underline-offset: 0.2em;
+  }
+</style>

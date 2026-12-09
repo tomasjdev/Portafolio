@@ -15,7 +15,7 @@ function load(slug: string): unknown {
 }
 
 const expected = {
-  'banco-ripley': { inicio: '2026-07', fin: '2026-09', proyecto: 'rpa-power-bi' },
+  'banco-ripley': { inicio: '2026-07', fin: '2026-09' },
   'lider-bci': { inicio: '2026-02', fin: '2026-05', proyecto: undefined },
   'proyecto-de-titulo': { inicio: '2025-08', fin: '2025-12', proyecto: 'te-cuido' },
 } as const;
@@ -73,7 +73,7 @@ describe('experiencia collection', () => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Proyectos (Task 9): the eight real entries                          */
+/* Proyectos (Task 9): the seven real entries                          */
 /* ------------------------------------------------------------------ */
 
 const projDir = resolve(__dirname, '../src/content/proyectos');
@@ -87,7 +87,6 @@ function loadProject(slug: string): { raw: string; data: unknown } {
 
 const projects = {
   'te-cuido': { categoria: 'universidad', estado: 'en-desarrollo', privado: true, destacado: true },
-  'rpa-power-bi': { categoria: 'automatizacion', estado: 'completo', privado: true, destacado: false },
   'bitacoras-logistica': { categoria: 'pedido', estado: 'completo', privado: true, destacado: false },
   'club-20-tienda': { categoria: 'bot', estado: 'en-uso', privado: true, destacado: false },
   'valorant-tracker': { categoria: 'bot', estado: 'completo', privado: false, destacado: false },
@@ -97,7 +96,7 @@ const projects = {
 } as const;
 
 describe('proyectos collection', () => {
-  it('contains exactly the eight real entries (samples removed)', () => {
+  it('contains exactly the seven real entries (samples removed)', () => {
     const files = readdirSync(projDir).filter((f) => f.endsWith('.md')).sort();
     expect(files).toEqual(Object.keys(projects).map((s) => `${s}.md`).sort());
   });
@@ -184,12 +183,12 @@ describe('bitacoras-logistica confidentiality', () => {
   });
 });
 
-describe('banco-ripley resumen stays within the CV', () => {
-  it('mentions ingestions and the Redshift schema, not "modeling"', () => {
+describe('banco-ripley stays generic (confidential work)', () => {
+  it('names the role and areas only, with no internal systems or RPA project link', () => {
+    const raw = readFileSync(resolve(dir, 'banco-ripley.md'), 'utf8');
     const data = experienciaSchema.parse(load('banco-ripley'));
-    expect(data.resumen.es).toContain('ingestas de datos');
-    expect(data.resumen.es).toContain('Redshift');
-    expect(data.resumen.en).toContain('Redshift');
-    expect(`${data.resumen.es} ${data.resumen.en}`).not.toMatch(/modelado|modeling/i);
+    expect(data.resumen.es).toContain('Power BI');
+    expect(data.proyecto).toBeUndefined();
+    expect(raw).not.toMatch(/Redshift|Glue|NiFi|Lambda|Playwright|MySQL|RPA/i);
   });
 });

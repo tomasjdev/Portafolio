@@ -6,6 +6,7 @@ export const sections = [
   { id: 'experience', key: 'experience', index: '02' },
   { id: 'projects', key: 'projects', index: '03' },
   { id: 'games', key: 'games', index: '04' },
+  { id: 'services', key: 'services', index: '05' },
 ] as const satisfies ReadonlyArray<{ id: string; key: UiKey; index: string }>;
 
 export type SectionId = (typeof sections)[number]['id'];

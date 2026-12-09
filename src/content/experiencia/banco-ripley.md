@@ -1,24 +1,21 @@
 ---
 empresa: 'Banco Ripley'
 cargo:
-  es: 'Práctica en Arquitectura de Datos'
-  en: 'Data Architecture Internship'
+  es: 'Analista de datos (práctica profesional)'
+  en: 'Data Analyst (professional internship)'
 resumen:
-  es: 'Automaticé el acceso a reportes de Power BI, realicé ingestas de datos y preparé un esquema en Redshift.'
-  en: 'Automated access to Power BI reports, ran data ingestions and prepared a Redshift schema.'
+  es: 'Analista de datos en el área de arquitectura de datos: automatizaciones, documentación técnica y reportería en Power BI.'
+  en: 'Data analyst in the data architecture area: automations, technical documentation and Power BI reporting.'
 puntos:
   es:
-    - 'Automaticé con Python (Playwright) el acceso a reportes de Power BI, reemplazando una tarea manual.'
-    - 'Realicé ingestas de datos desde MySQL con AWS Glue y Apache NiFi, y documenté el proceso.'
-    - 'Preparé en SQL un esquema y roles en Redshift para un equipo nuevo.'
-    - 'Investigué alternativas de automatización con APIs y AWS Lambda.'
+    - 'Desarrollé automatizaciones con Python y SQL para reemplazar tareas manuales.'
+    - 'Redacté documentación técnica de procesos y flujos de datos.'
+    - 'Apoyé la reportería en Power BI.'
   en:
-    - 'Automated access to Power BI reports with Python (Playwright), replacing a manual task.'
-    - 'Ran data ingestions from MySQL with AWS Glue and Apache NiFi, and documented the process.'
-    - 'Set up a schema and roles in Redshift using SQL for a new team.'
-    - 'Researched automation alternatives using APIs and AWS Lambda.'
+    - 'Built automations with Python and SQL to replace manual tasks.'
+    - 'Wrote technical documentation for data processes and flows.'
+    - 'Supported reporting in Power BI.'
 inicio: '2026-07'
 fin: '2026-09'
-stack: ['Python', 'Playwright', 'SQL', 'AWS Glue', 'Apache NiFi', 'Redshift', 'AWS Lambda', 'MySQL', 'Power BI']
-proyecto: rpa-power-bi
+stack: ['Python', 'SQL', 'Power BI']
 ---

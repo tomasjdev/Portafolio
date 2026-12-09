@@ -5,6 +5,7 @@ import Sidebar from './Sidebar.astro';
 import Section from './Section.astro';
 import ExperienceItem from './ExperienceItem.astro';
 import ProjectGrid from './ProjectGrid.astro';
+import Services from './Services.astro';
 import { about } from '../data/about';
 import { site } from '../data/site';
 import { sections } from '../data/sections';
@@ -68,6 +69,7 @@ const experience = unwrap(sortExperience(wrap(await getCollection('experiencia')
             )}
             {s.id === 'projects' && <ProjectGrid lang={lang} projects={grid} filter />}
             {s.id === 'games' && <ProjectGrid lang={lang} projects={games} />}
+            {s.id === 'services' && <Services lang={lang} />}
           </Section>
         ))
       }
