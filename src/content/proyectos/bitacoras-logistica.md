@@ -1,7 +1,4 @@
 ---
-# BORRADOR: la fecha de inicio del trabajo en Excel no figura en el CV ni en un historial
-# de git (2026-08 sale de los metadatos de los archivos), y no está confirmado si la
-# aplicación web también fue parte del encargo. Ver el informe de la Task 9.
 titulo:
   es: 'Bitácoras de viaje y liquidación'
   en: 'Trip logs and driver settlement'
@@ -34,5 +31,4 @@ estado: completo
 stack: ['Excel', 'React', 'TypeScript', 'Vite', 'Supabase', 'PostgreSQL']
 privado: true
 imagenes: []
-borrador: true
 ---
